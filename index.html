@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B1 Vocabulary & Grammar Quiz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --text: #1a1a18;
+    --text-secondary: #6b6b68;
+    --text-tertiary: #9b9b98;
+    --border: rgba(0,0,0,0.12);
+    --border-hover: rgba(0,0,0,0.25);
+    --green: #0F6E56;
+    --red: #993C1D;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #252523;
+      --text: #f0ede8;
+      --text-secondary: #9b9b98;
+      --text-tertiary: #6b6b68;
+      --border: rgba(255,255,255,0.12);
+      --border-hover: rgba(255,255,255,0.25);
+      --purple-light: #2a2660;
+    }
+  }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .quiz-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: 'Georgia', serif;
+  }
+
+  .quiz-header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-family: sans-serif;
+  }
+
+  .progress-bar {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    margin: 1rem 0;
+  }
+
+  .progress-fill {
+    background: var(--purple);
+    border-radius: 99px;
+    height: 6px;
+    transition: width 0.3s;
+  }
+
+  .dots-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0.5rem 0;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border);
+    display: inline-block;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .status-dot.answered { background: var(--purple); }
+  .status-dot.current { box-shadow: 0 0 0 2px var(--purple); }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .meta-row span {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-family: sans-serif;
+  }
+
+  .q-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+    font-family: sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: sans-serif;
+  }
+
+  .option:hover { background: var(--bg-secondary); border-color: var(--border-hover); }
+
+  .option.selected {
+    border-color: var(--purple);
+    background: var(--purple-light);
+  }
+
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    font-family: sans-serif;
+  }
+
+  .option.selected .option-letter {
+    background: var(--purple);
+    color: #fff;
+  }
+
+  .option-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+
+  .nav-row span {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-family: sans-serif;
+  }
+
+  button {
+    padding: 10px 22px;
+    border: 0.5px solid var(--border-hover);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: sans-serif;
+  }
+
+  button:hover { background: var(--bg-secondary); }
+
+  button.primary {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+
+  button.primary:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .warn-text {
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 8px;
+    text-align: right;
+    font-family: sans-serif;
+  }
+
+  .result-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+
+  .score-big {
+    font-size: 60px;
+    font-weight: 500;
+    color: var(--purple);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    margin-bottom: 1.5rem;
+    font-family: sans-serif;
+  }
+
+  .attempt-notice {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 8px 16px;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-family: sans-serif;
+  }
+
+  .review-list {
+    text-align: left;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .review-item {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-family: sans-serif;
+    line-height: 1.5;
+  }
+
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+
+  .blocked-screen {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .lock-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .blocked-screen h2 {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-family: sans-serif;
+  }
+
+  .blocked-screen p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-family: sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<script>
+const QS = [
+  {q:"Which of the following is an age-related adjective meaning 'like a child in behaviour'?", opts:["Ageless","Childlike","Youngish","Mature","Grown-up"], ans:1},
+  {q:"Choose the correct comparative: 'A human brain weighs _____ a dolphin brain.'", opts:["as much as","less than","bigger than","smaller than","the same as"], ans:1},
+  {q:"What does Bloom's Taxonomy describe?", opts:["A method of brain surgery","A list of human emotions","A system distinguishing different learning objectives across domains","A grammar rule for past tenses","A reading technique for advanced learners"], ans:2},
+  {q:"Which verb tense is used for 'habits, routines and things that are always true'?", opts:["Past continuous","Past simple","Present continuous","Present simple","Future simple"], ans:3},
+  {q:"Fill in: 'Women are generally _____ languages than men.'", opts:["more worse at","less good at","better at","more bad at","the best at"], ans:2},
+  {q:"What does the idiom 'worked like a dream' mean?", opts:["It was a confusing experience","The plan failed completely","It took a very long time","A plan succeeded absolutely perfectly","It was an unexpected surprise"], ans:3},
+  {q:"What does 'brainy' mean in British English slang?", opts:["Confused","Forgetful","Intelligent","Distracted","Emotional"], ans:2},
+  {q:"Which sentence uses the present continuous correctly to talk about a future arrangement?", opts:["I will having a meeting tomorrow.","I am having my hair cut next weekend.","I have my hair cut next weekend.","I going to cut my hair.","I cut my hair next weekend."], ans:1},
+  {q:"Which age-related adjective means 'having no apparent age; looking neither young nor old'?", opts:["Immature","Adolescent","Adult","Ageless","Underage"], ans:3},
+  {q:"Which of the following skills belong exclusively to HOTS (High-Order Thinking Skills) in Bloom's Taxonomy?", opts:["Remember, understand, apply","Understand, apply, analyse","Apply, analyse, evaluate","Analyse, evaluate, create","Remember, evaluate, create"], ans:3},
+  {q:"Which collocation with 'go' is correct?", opts:["go a job","go the housework","go on a diet","go a prize","go someone a favour"], ans:2},
+  {q:"The verb 'remember' is described as a 'state verb'. What does this mean?", opts:["It is used only in past tenses","It can be used in any continuous tense","It is not usually used in the continuous form","It only describes physical actions","It always requires an object"], ans:2},
+  {q:"Which sentence correctly uses 'going to' for a prediction based on present evidence?", opts:["I will definitely go shopping tomorrow.","It's definitely going to snow — look at those dark clouds.","It snows tomorrow.","The train leaves at 4 pm.","I go to see the eclipse tomorrow."], ans:1},
+  {q:"What does the idiom 'got our wires crossed' mean?", opts:["We agreed on everything","We had a miscommunication or misunderstanding","We solved the problem together","We ran out of time","We made a successful plan"], ans:1},
+  {q:"Which word best describes someone who is 'not yet fully adult in behaviour'?", opts:["Mature","Grown-up","Adult","Immature","Ageless"], ans:3},
+  {q:"What does 'Low-order thinking skills (LOTS)' focus on?", opts:["Creating new ideas","Evaluating arguments","Recalling and slightly understanding information","Problem-solving in real life","Critical analysis"], ans:2},
+  {q:"Which of the following is correct for an action happening right now?", opts:["A baby is crying.","A baby cries.","A baby was crying.","A baby will cry.","A baby has cried."], ans:0},
+  {q:"Fill in: 'Our brain hasn't really changed for _____ 30,000 years.'", opts:["less than","bigger than","as long as","shorter than","more than"], ans:2},
+  {q:"What does 'be short of time' mean?", opts:["To have plenty of time","To waste time","To not have enough time","To pass time quickly","To take your time"], ans:2},
+  {q:"Which phrase means 'to be extremely happy'?", opts:["Down in the dumps","Fed up to the back teeth","On cloud nine","A complete shambles","Got our wires crossed"], ans:2},
+];
+
+const LETTERS = ['A','B','C','D','E'];
+let answers = new Array(20).fill(null);
+let current = 0;
+let submitted = false;
+let blocked = false;
+
+const app = document.getElementById('app');
+
+function save() {
+  try {
+    sessionStorage.setItem('qz_a', JSON.stringify(answers));
+    sessionStorage.setItem('qz_c', current);
+    sessionStorage.setItem('qz_s', submitted);
+    sessionStorage.setItem('qz_b', blocked);
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const b = sessionStorage.getItem('qz_b');
+    const s = sessionStorage.getItem('qz_s');
+    const a = sessionStorage.getItem('qz_a');
+    const c = sessionStorage.getItem('qz_c');
+    if (b === 'true') blocked = true;
+    if (s === 'true') submitted = true;
+    if (a) answers = JSON.parse(a);
+    if (c) current = parseInt(c);
+  } catch(e) {}
+}
+
+function render() {
+  if (blocked) {
+    app.innerHTML = `
+      <div class="blocked-screen">
+        <span class="lock-icon">🔒</span>
+        <h2>Quiz locked</h2>
+        <p>You navigated away from the quiz.<br>Only one attempt is allowed per session.</p>
+      </div>`;
+    return;
+  }
+  if (submitted) { renderResult(); return; }
+
+  const q = QS[current];
+  const answered = answers.filter(a => a !== null).length;
+
+  app.innerHTML = `
+    <div class="quiz-header">
+      <h1>B1 Vocabulary &amp; Grammar Quiz</h1>
+      <p>Answer all 20 questions, then submit. One attempt only — leaving the page locks the quiz.</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${answered/20*100}%"></div></div>
+    <div class="meta-row">
+      <span>${answered}/20 answered</span>
+      <div class="dots-row">${QS.map((_,i) => `<div class="status-dot ${answers[i]!==null?'answered':''} ${i===current?'current':''}" onclick="go(${i})" title="Q${i+1}"></div>`).join('')}</div>
+    </div>
+    <div class="q-card">
+      <div class="q-num">Question ${current+1} of 20</div>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((o,i) => `
+        <div class="option ${answers[current]===i?'selected':''}" onclick="pick(${i})">
+          <div class="option-letter">${LETTERS[i]}</div>
+          <div class="option-text">${o}</div>
+        </div>`).join('')}
+    </div>
+    <div class="nav-row">
+      <button onclick="go(${current-1})" ${current===0?'disabled':''}>← Previous</button>
+      <span>${current+1} / 20</span>
+      ${current < 19
+        ? `<button onclick="go(${current+1})">Next →</button>`
+        : `<button class="primary" onclick="trySubmit()" ${answered<20?'disabled':''}>Submit quiz</button>`}
+    </div>
+    ${current===19 && answered<20 ? `<p class="warn-text">Answer all questions to submit.</p>` : ''}
+  `;
+}
+
+function pick(i) { if (submitted || blocked) return; answers[current] = i; save(); render(); }
+function go(i) { if (i < 0 || i > 19) return; current = i; save(); render(); }
+function trySubmit() {
+  if (answers.filter(a => a !== null).length < 20) return;
+  submitted = true; save(); renderResult();
+}
+
+function renderResult() {
+  let score = 0;
+  const reviewHTML = QS.map((q, i) => {
+    const correct = q.ans === answers[i];
+    if (correct) score++;
+    return `<div class="review-item">
+      <strong>Q${i+1}:</strong> ${q.q}<br>
+      Your answer: <span class="${correct?'c-green':'c-red'}">${answers[i] !== null ? q.opts[answers[i]] : '—'}</span>
+      ${!correct ? ` &nbsp;|&nbsp; Correct: <span class="c-green">${q.opts[q.ans]}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  const pct = Math.round(score / 20 * 100);
+  const grade = pct >= 90 ? 'Excellent! 🎉' : pct >= 75 ? 'Good job! 👍' : pct >= 60 ? 'Fair result.' : 'Keep studying!';
+
+  app.innerHTML = `
+    <div class="result-card">
+      <div class="score-big">${score}/20</div>
+      <div class="score-label">${pct}% — ${grade}</div>
+      <div class="attempt-notice">This was your only attempt. Results are final.</div>
+      <div class="review-list">${reviewHTML}</div>
+    </div>`;
+}
+
+load();
+
+document.addEventListener('visibilitychange', () => {
+  if (!submitted && !blocked && document.visibilityState === 'hidden') {
+    blocked = true; save(); render();
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (!submitted && !blocked) {
+    blocked = true; save(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
